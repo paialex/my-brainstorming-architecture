@@ -1,0 +1,84 @@
+# NBC-Community/observability-day0-manifests -> manifests/3032/3032.yaml
+# Application 3032: Digital Content Serverless Form Ingestion & Stream Orchestration Platform
+
+app:
+  id: 3032
+  name: digitalcontent
+  support_group: SUPPORT-AEM
+  vault:
+    enabled: true
+  notifications:
+    nonprod:
+      default:
+        - "@teams-digitalcontent-nonprod-alerts"
+    prod:
+      default:
+        - "@servicenow-SUPPORT-AEM"
+        - "@teams-digitalcontent-prod-alerts"
+
+environments:
+  - development
+  - staging
+  - production
+  - production_dr
+
+services:
+  digitalcontent:
+    modules:
+      # -----------------------------------------------------------------------
+      # 1. Fleet-Wide AWS Lambda Service Monitors (v0.7.0)
+      # Covers: submits-handler, stream-processor, oauth-token-fetcher,
+      #         ccm-email-sender, ses-email-sender, salesforce-adapter
+      # -----------------------------------------------------------------------
+      aws-lambda-service(0.7.0):
+        filter_by_additional_tags_for_all_services:
+          - bnc_applicationid:3032
+        alerts:
+          aws_lambda_tagging_standard:
+            active: true
+          aws_lambda_error_rate:
+            active: true
+          aws_lambda_throttles:
+            active: true
+          aws_lambda_duration_p99:
+            active: true
+          aws_lambda_concurrent_executions:
+            active: true
+          aws_lambda_cold_start_ratio:
+            active: true
+          aws_lambda_iterator_age:
+            active: true
+
+      # -----------------------------------------------------------------------
+      # 2. Amazon DynamoDB Monitors (v0.18.0)
+      # Covers: form-submits (Global Table), oauth-token-cache (Regional),
+      #         product-catalog-cache (Regional)
+      # IMPORTANT: Read/Write provisioned capacity alerts MUST be false on
+      # PAY_PER_REQUEST (On-Demand) tables to prevent permanent NO DATA alarms!
+      # -----------------------------------------------------------------------
+      dynamodb(0.18.0):
+        filter_by_additional_tags_for_all_services:
+          - bnc_applicationid:3032
+        alerts:
+          dynamodb_latency_higher_than_expected:
+            active: true
+          dynamodb_read_capacity_higher_than_expected:
+            active: false
+          dynamodb_write_capacity_higher_than_expected:
+            active: false
+          dynamodb_conditional_write_requests_to_many_failed:
+            active: false
+          dynamodb_replication_latency_higher_than_expected:
+            active: true
+
+# -----------------------------------------------------------------------------
+# 3. Per-Function Tenant Overrides (aws-lambda-tenant v0.10.0)
+# Example override for long-running background jobs (e.g., product-catalog-populator)
+# -----------------------------------------------------------------------------
+tenants:
+  digitalcontent-production-compute-product-catalog-populator:
+    modules:
+      aws-lambda-tenant(0.10.0):
+        alerts:
+          aws_lambda_duration_p99:
+            active: false

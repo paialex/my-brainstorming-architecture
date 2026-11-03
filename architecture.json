@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Master Architecture Blueprint (AppID 3032): Part 1 (Edge/mTLS) -> Part 2 (Handler/Global DDB) -> Part 3 (Orchestrator/Broker/Adapters)",
+    "output": "architecture.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    { "id": "edge_akamai", "type": "frontend", "label": "Akamai WAF & F5 BIG-IP", "sublabel": "TLS Hop 1 -> Hop 2 (L4 Pass-Through)", "pos": [100, 140], "size": [225, 65], "tag": "Part 1: Edge" },
+    { "id": "apigw_v2", "type": "cloud", "label": "API Gateway HTTP API v2", "sublabel": "mTLS S3 Truststore | 20 RPS / 30 Burst", "pos": [100, 280], "size": [225, 65], "tag": "04-api (-70% Cost)" },
+    { "id": "vpc_fw", "type": "security", "label": "Shared-1 VPC & CloudGuard", "sublabel": "Regional SGs | combined-ca-bundle.pem", "pos": [100, 420], "size": [225, 65], "tag": "Certifi + BNC Root CA" },
+
+    { "id": "sub_handler", "type": "backend", "label": "submits-handler (256MB)", "sublabel": "2-Level reCAPTCHA | Clean UTF-8 | Strip _*", "pos": [485, 140], "size": [245, 65], "tag": "Lazy 1.5s Vault + KMS" },
+    { "id": "ddb_submits", "type": "database", "label": "form-submits (Global DDB)", "sublabel": "PK: submission_id | NEW_AND_OLD_IMAGES", "pos": [485, 280], "size": [245, 65], "tag": "REMOVE payload (Law 25)" },
+    { "id": "esm_filter", "type": "cloud", "label": "ESM Transition Filter", "sublabel": "batch=2 | SequenceNumber | execution_region", "pos": [485, 420], "size": [245, 65], "tag": "$0 Transition Guard" },
+
+    { "id": "stream_proc", "type": "backend", "label": "stream-processor (256MB)", "sublabel": "ConsistentRead | max_attempts=1 | 1x UpdateItem", "pos": [945, 115], "size": [245, 65], "tag": "FunctionError Guard" },
+    { "id": "adapters", "type": "backend", "label": "CCM, SES & SF Adapters", "sublabel": "<service>-mappings.json | Typed Outcomes", "pos": [945, 240], "size": [245, 65], "tag": "Anti-Phishing SES" },
+    { "id": "oauth_broker", "type": "security", "label": "oauth-token-fetcher + Cache", "sublabel": "PK: cache_key | L1 RAM + L2 DDB Lease", "pos": [945, 365], "size": [245, 65], "tag": "Secret / JWT RS256" },
+    { "id": "day0_obs", "type": "external", "label": "Day-0 Datadog & stream-dlq", "sublabel": "NBC.DigitalContent.Forms EMF | P1/P2/P3", "pos": [945, 485], "size": [245, 65], "tag": "1:1 Monitor Contract" }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Part 1: Networking, Edge & mTLS Ingress (04-api)",
+      "wraps": [
+        "edge_akamai", "apigw_v2", "vpc_fw"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Part 2: Ingestion Handler, Global Storage & Streams (02-storage)",
+      "wraps": [
+        "sub_handler", "ddb_submits", "esm_filter"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Part 3: Orchestrator, Unified Auth, Adapters & Day-0 (03-compute)",
+      "wraps": [
+        "stream_proc", "adapters", "oauth_broker", "day0_obs"
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "c1", "from": "edge_akamai", "to": "apigw_v2", "label": "mTLS (Hop 2)", "labelAt": [212, 232], "variant": "security" },
+    { "id": "c2", "from": "apigw_v2", "to": "sub_handler", "label": "POST /submits", "labelAt": [400, 195], "variant": "emphasis" },
+    { "id": "c3", "from": "sub_handler", "to": "ddb_submits", "label": "1. PutItem (Clean UTF-8)", "labelAt": [607, 232], "variant": "emphasis" },
+    { "id": "c4", "from": "ddb_submits", "to": "esm_filter", "label": "NEW_AND_OLD_IMAGES", "labelAt": [607, 372], "variant": "emphasis" },
+    { "id": "c5", "from": "esm_filter", "to": "stream_proc", "label": "Filtered Batch (<=2)", "labelAt": [835, 165], "variant": "emphasis" },
+    { "id": "c6", "from": "stream_proc", "to": "adapters", "label": "Invoke (max_attempts=1)", "labelAt": [1067, 202], "variant": "emphasis" },
+    { "id": "c7", "from": "adapters", "to": "oauth_broker", "label": "L1 Miss / 401 Refresh", "labelAt": [1067, 327], "variant": "security" },
+    { "id": "c8", "from": "stream_proc", "to": "ddb_submits", "label": "UpdateItem + REMOVE payload", "labelAt": [835, 255], "variant": "security" },
+    { "id": "c9", "from": "esm_filter", "to": "day0_obs", "label": "on_failure -> stream-dlq", "labelAt": [835, 495], "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Part 1: Edge, DNS & Merged CA Bundle", "items": ["2-Hop TLS: Browser -> Akamai WAF -> F5 L4 Pass-Through -> API Gateway HTTP API v2", "Regional Network Map (var.regional_network_config) for CA & EU Subnets/SGs/Prefix Lists", "Merged combined-ca-bundle.pem (certifi + bnc-root-ca-g2.pem) for VPC Endpoints & CloudGuard"] },
+    { "dot": "cyan", "title": "Part 2: Handler, Global DDB & Law 25", "items": ["Lazy 1.5s Handler Vault Client + KMS plaintext_wo Fallback (Zero INIT Crash Risk)", "2-Level reCAPTCHA (action + hostname + 2.0s timeout), strips _* keys, stores clean UTF-8", "Unified flat form-submits schema (PK: submission_id, NEW_AND_OLD_IMAGES, Zero GSI)"] },
+    { "dot": "amber", "title": "Part 3: Orchestrator, Broker & Adapters", "items": ["stream-processor: batch=2, SequenceNumber failures, ConsistentRead, total_max_attempts=1", "1x Consolidated UpdateItem executes REMOVE payload on COMPLETED (Québec Law 25 PII purge)", "Option 1 <service>-mappings.json (overrides -> field_map -> default_aliases -> defaults)"] },
+    { "dot": "violet", "title": "Typed Outcomes & Anti-Phishing SES", "items": ["Typed Outcomes: DISPATCH_ACCEPTED, PERMANENT_DATA_ERROR, PLATFORM_CONFIG_OR_PAUSED, TRANSIENT", "SES Anti-Phishing: Static bank template for external recipients; HTML escape at sink only", "1:1 EMF Contract (NBC.DigitalContent.Forms) aligned with Datadog custom_monitors.tf"] }
+  ]
+}

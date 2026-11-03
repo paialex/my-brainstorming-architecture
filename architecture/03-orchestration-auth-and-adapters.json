@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Part 3 Specification: Stream Orchestrator (batch=2, ConsistentRead, max_attempts=1), Unified OAuth Broker & Self-Adapting Adapters",
+    "output": "architecture/03-orchestration-auth-and-adapters.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    { "id": "esm_stream", "type": "messagebus", "label": "DynamoDB Stream & ESM", "sublabel": "Batch=2 | Window=1s | SequenceNumber Failures", "pos": [85, 140], "size": [240, 65], "tag": "NEW_AND_OLD_IMAGES" },
+    { "id": "stream_proc", "type": "backend", "label": "stream-processor Lambda", "sublabel": "ConsistentRead | max_attempts=1 | 1x UpdateItem", "pos": [85, 275], "size": [240, 65], "tag": "REMOVE payload on Done" },
+    { "id": "stream_dlq", "type": "messagebus", "label": "stream-dlq (SQS Queue)", "sublabel": "After 3 Retries | 14d Retention | KMS Encrypted", "pos": [85, 410], "size": [240, 65], "tag": "PERMANENT_DATA Bypassed" },
+
+    { "id": "ccm_adapter", "type": "backend", "label": "ccm-email-sender", "sublabel": "ccm-mappings.json (overrides->map->aliases->def)", "pos": [485, 140], "size": [255, 65], "tag": "128 MB | Keep-Alive" },
+    { "id": "ses_adapter", "type": "backend", "label": "ses-email-sender", "sublabel": "Static External vs Internal Table | Sink Escape", "pos": [485, 275], "size": [255, 65], "tag": "Anti-Phishing SES" },
+    { "id": "sf_adapter", "type": "backend", "label": "salesforce-adapter (Modular)", "sublabel": "salesforce-mappings.json | enable_salesforce_adapter", "pos": [485, 410], "size": [255, 65], "tag": "Day-2 Ready" },
+
+    { "id": "oauth_broker", "type": "security", "label": "oauth-token-fetcher (Unified)", "sublabel": "Secret or JWT RS256 | L1 RAM + L2 DDB Lease", "pos": [935, 140], "size": [255, 65], "tag": "PK: cache_key" },
+    { "id": "ses_6400", "type": "external", "label": "Central AWS SES (Acct 6400)", "sublabel": "Cross-Account sesv2:SendEmail (IAM / Vault)", "pos": [935, 275], "size": [255, 65], "tag": "Typed Error Mapping" },
+    { "id": "corp_apis", "type": "external", "label": "Okta, CCM & Salesforce APIs", "sublabel": "HTTPS via CloudGuard (combined-ca-bundle.pem)", "pos": [935, 410], "size": [255, 65], "tag": "Enterprise Egress" }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Asynchronous Stream Orchestration & DLQ (stream-processor)",
+      "wraps": [
+        "esm_stream", "stream_proc", "stream_dlq"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Self-Adapting Service Adapters (<service>-mappings.json)",
+      "wraps": [
+        "ccm_adapter", "ses_adapter", "sf_adapter"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Unified OAuth2 Token Broker & Enterprise Downstream Targets",
+      "wraps": [
+        "oauth_broker", "ses_6400", "corp_apis"
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "c1", "from": "esm_stream", "to": "stream_proc", "label": "1. Batch (<=2)", "labelAt": [205, 232], "variant": "emphasis" },
+    { "id": "c2", "from": "stream_proc", "to": "stream_dlq", "label": "Exhausted Retryable", "labelAt": [205, 367], "variant": "dashed" },
+    { "id": "c3", "from": "stream_proc", "to": "ccm_adapter", "label": "2a. Invoke (max=1)", "labelAt": [400, 195], "variant": "emphasis" },
+    { "id": "c4", "from": "stream_proc", "to": "ses_adapter", "label": "2b. Invoke (max=1)", "labelAt": [400, 307], "variant": "emphasis" },
+    { "id": "c5", "from": "stream_proc", "to": "sf_adapter", "label": "2c. Invoke (max=1)", "labelAt": [400, 390], "variant": "dashed" },
+    { "id": "c6", "from": "ccm_adapter", "to": "oauth_broker", "label": "3. Get Token (Lease)", "labelAt": [835, 195], "variant": "security" },
+    { "id": "c7", "from": "ses_adapter", "to": "ses_6400", "label": "4. sesv2:SendEmail", "labelAt": [835, 307], "variant": "emphasis" },
+    { "id": "c8", "from": "ccm_adapter", "to": "corp_apis", "label": "5. POST CCM / SF API", "labelAt": [835, 390], "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Hardened Fan-Out & Law 25 Purge", "items": ["batch_size=2 + 25s time-remaining check prevents 60s parent timeout kills", "Always-on ConsistentRead GetItem ($0.006/mo) + boto3 total_max_attempts=1 & FunctionError check", "1 Consolidated UpdateItem executes REMOVE payload on COMPLETED (Québec Law 25 PII purge)"] },
+    { "dot": "amber", "title": "Typed Outcomes & SequenceNumber Retry", "items": ["DISPATCH_ACCEPTED (200) -> COMPLETED; PERMANENT_DATA_ERROR -> FAILED_PERMANENT (no retry)", "PLATFORM_CONFIG_OR_PAUSED (SES 400 Paused, Proxy 403) -> P1 PlatformConfigBlock + Retryable", "Returns record.dynamodb.SequenceNumber in batchItemFailures for accurate shard checkpointing"] },
+    { "dot": "cyan", "title": "Unified OAuth2 Token Broker", "items": ["Supports client_secret_basic and private_key_jwt (RS256) per provider (okta | salesforce)", "L1 Warm Memory (<1ms, $0) + L2 DynamoDB oauth-token-cache (PK: cache_key)", "refresh_lock_until (10s lease) + rejected_token_sha256 prevents IdP stampedes on 401"] },
+    { "dot": "violet", "title": "4-Step Mapping & Anti-Phishing SES", "items": ["Precedence: overrides -> field_map -> default_aliases -> defaults (preserves user language)", "SES Anti-Phishing: External customer recipients get static bank confirmation (no echoed message)", "HTML escaping performed strictly at SES HTML sink; non-prod dry_run blocked at public ingress"] }
+  ]
+}

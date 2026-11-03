@@ -1,0 +1,18 @@
+# Local agent installations and machine-specific MCP settings
+.agents/
+
+# Local files and credentials
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+__pycache__/
+*.pyc
