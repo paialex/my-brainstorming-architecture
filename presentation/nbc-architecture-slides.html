@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBC Digital Content Forms (APP3032) — Architecture Presentation</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-code: #ffffff;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 20px 30px -10px rgba(15, 23, 42, 0.12), 0 10px 15px -5px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Deck Container */
+    .deck {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 36px 54px 64px 54px;
+      display: none;
+      flex-direction: column;
+      user-select: text;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Minimalist Slide Header: Only Title */
+    .slide-title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      flex-shrink: 0;
+      margin-bottom: 24px;
+    }
+
+    .slide-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .slide-header-row .slide-title {
+      margin-bottom: 0;
+    }
+
+    .expand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #0369a1;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .expand-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Centered Cards Container to Eliminate Bottom & Right Empty Space */
+    .cards-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+    }
+
+    /* Minimalist Bullet Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      width: 100%;
+    }
+
+    .cards-grid.two-cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      width: 100%;
+      max-width: none;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 42px 36px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      min-height: 400px;
+      justify-content: flex-start;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      border-bottom: 2px solid var(--border-subtle);
+      padding-bottom: 16px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.cyan { background: var(--accent); box-shadow: 0 0 10px rgba(2, 132, 199, 0.4); }
+    .dot.emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(5, 150, 105, 0.4); }
+    .dot.violet { background: var(--violet); box-shadow: 0 0 10px rgba(124, 58, 237, 0.4); }
+    .dot.amber { background: var(--amber); box-shadow: 0 0 10px rgba(217, 119, 6, 0.4); }
+    .dot.rose { background: var(--rose); box-shadow: 0 0 10px rgba(225, 29, 72, 0.4); }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      font-size: 20px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 26px;
+    }
+
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 28px;
+      line-height: 1;
+      font-weight: bold;
+    }
+
+    .bullet-list strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Style for inline code tags inside bullets only */
+    li code {
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 16px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid #bae6fd;
+      font-weight: 600;
+    }
+
+    /* Clean Diagram Frame: Borderless & Fullscreen Ready */
+    .diagram-frame {
+      flex: 1;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      min-height: 0;
+    }
+
+    /* 3 JSONs Grid Layout */
+    .json-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .code-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      min-height: 0;
+    }
+
+    .code-header {
+      padding: 12px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .code-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #e0f2fe;
+      color: #0284c7;
+      font-weight: 700;
+    }
+
+    /* Clean Syntax Highlighting (No blue background boxes!) */
+    pre, pre code, .code-box pre, .code-box code {
+      background: #ffffff !important;
+      border: none !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .code-box pre {
+      padding: 18px 20px !important;
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.52;
+      color: #1e293b;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .json-key { color: #0369a1 !important; font-weight: 600; background: transparent !important; }
+    .json-string { color: #15803d !important; background: transparent !important; }
+    .json-number { color: #b45309 !important; font-weight: 600; background: transparent !important; }
+    .json-boolean { color: #7e22ce !important; font-weight: 700; background: transparent !important; }
+
+    /* Discreet Floating Footer Navigation */
+    .floating-nav {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .counter {
+      color: var(--text);
+      font-weight: 700;
+      min-width: 48px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="deck">
+
+    <!-- ==================== SLIDE 1: END-TO-END OVERVIEW ==================== -->
+    <section class="slide active">
+      <h1 class="slide-title">End-to-End Form Submission</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Client &amp; Routing</div>
+            <ul class="bullet-list">
+              <li><strong>Google reCAPTCHA v3:</strong> Client score token attached prior to submit</li>
+              <li><strong>Akamai Edge:</strong> Passthrough to <code>informational.apis.nbc.ca</code></li>
+              <li><strong>Route 53 DNS:</strong> Active-passive health routing (Canada / Ireland)</li>
+              <li><strong>Zero Public Lambda:</strong> Protected behind Akamai &amp; API Gateway</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Ingress &amp; Persistence</div>
+            <ul class="bullet-list">
+              <li><strong>API Gateway v2:</strong> HTTP API ingress invoking <code>submits-handler</code></li>
+              <li><strong>forms_registry.json:</strong> Declarative schema &amp; submit types</li>
+              <li><strong>UUIDv7 Envelope:</strong> RFC 9562 time-ordered key generation</li>
+              <li><strong>DynamoDB:</strong> Fast persistence in <code>submits</code> table (<code>PENDING</code>)</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot violet"></span>Async Fan-Out &amp; Auth</div>
+            <ul class="bullet-list">
+              <li><strong>ESM Stream Filter:</strong> DynamoDB stream filtering at zero cost ($0)</li>
+              <li><strong>stream-processor:</strong> Thin orchestrator fan-out to CCM, SES, Salesforce &amp; S3 Storage</li>
+              <li><strong>Unified Auth Service:</strong> Shared token leasing for OAuth backends (IAM for SES/S3)</li>
+              <li><strong>Consolidated Commit:</strong> Delivery statuses saved to DynamoDB in 1 call</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: END-TO-END DIAGRAM ==================== -->
+    <section class="slide">
+      <div class="slide-header-row">
+        <h1 class="slide-title">End-to-End Architecture Diagram</h1>
+        <button class="expand-btn" onclick="toggleActiveDiagramFullscreen()" title="Expand Diagram Fullscreen (F)">⛶ Expand Fullscreen</button>
+      </div>
+      <iframe class="diagram-frame" src="diagrams/01-high-level-architecture.html?theme=light&amp;preset=classic" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen="true"></iframe>
+    </section>
+
+    <!-- ==================== SLIDE 3: SUBMITS HANDLER FLOW ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Submits Handler Validation Flow</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid two-cols">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Ingress &amp; Validation</div>
+            <ul class="bullet-list">
+              <li><strong>Payload Guard:</strong> Enforces strict <code>&lt;= 64 KB</code> limit &amp; JSON check</li>
+              <li><strong>forms_registry.json:</strong> Matches <code>submit_type</code> + <code>submit_subtype</code></li>
+              <li><strong>Field Allowlist:</strong> Validates required fields &amp; rejects unknown keys</li>
+              <li><strong>reCAPTCHA Score:</strong> Verifies token score against threshold before DB write</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Storage &amp; Persistence</div>
+            <ul class="bullet-list">
+              <li><strong>Prefixed UUIDv7:</strong> Generates time-ordered <code>nbc-&lt;uuidv7&gt;</code> primary key</li>
+              <li><strong>Metadata Enrichment:</strong> Attaches <code>origin_region</code>, client IP &amp; timestamps</li>
+              <li><strong>DynamoDB PutItem:</strong> Saves record with <code>status: PENDING</code> &amp; 30-day TTL</li>
+              <li><strong>Immediate 202:</strong> Returns <code>202 Accepted</code> with ID prior to async dispatch</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: SUBMITS HANDLER DIAGRAM ==================== -->
+    <section class="slide">
+      <div class="slide-header-row">
+        <h1 class="slide-title">Submits Handler Validation Diagram</h1>
+        <button class="expand-btn" onclick="toggleActiveDiagramFullscreen()" title="Expand Diagram Fullscreen (F)">⛶ Expand Fullscreen</button>
+      </div>
+      <iframe class="diagram-frame" src="diagrams/02-submits-handler-validation-flow.html?theme=light&amp;preset=classic" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen="true"></iframe>
+    </section>
+
+    <!-- ==================== SLIDE 5: 3 JSON EXAMPLES ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Data Contracts: Registry, DynamoDB &amp; Mapping Specs</h1>
+
+      <div class="json-grid-3">
+        <!-- JSON 1 -->
+        <div class="code-box">
+          <div class="code-header">
+            <span>forms_registry.json</span>
+            <span class="code-tag">Flat Entities Map</span>
+          </div>
+          <pre><code class="json-content">{
+  <span class="json-key">"schema_version"</span>: <span class="json-string">"1.0"</span>,
+  <span class="json-key">"entities"</span>: {
+    <span class="json-key">"contact_us_retail_banking"</span>: {
+      <span class="json-key">"submit_type"</span>: <span class="json-string">"contact_us"</span>,
+      <span class="json-key">"submit_subtype"</span>: <span class="json-string">"retail_banking"</span>,
+      <span class="json-key">"target_services"</span>: [<span class="json-string">"ses"</span>, <span class="json-string">"s3_storage"</span>],
+      <span class="json-key">"recaptcha"</span>: {
+        <span class="json-key">"enabled"</span>: <span class="json-boolean">true</span>,
+        <span class="json-key">"expected_action"</span>: <span class="json-string">"submit_retail"</span>,
+        <span class="json-key">"min_score"</span>: <span class="json-number">0.5</span>
+      },
+      <span class="json-key">"validation"</span>: {
+        <span class="json-key">"reject_unknown_fields"</span>: <span class="json-boolean">true</span>,
+        <span class="json-key">"required_fields"</span>: [
+          <span class="json-string">"client_email"</span>, <span class="json-string">"first_name"</span>,
+          <span class="json-string">"last_name"</span>, <span class="json-string">"message"</span>
+        ],
+        <span class="json-key">"optional_fields"</span>: [<span class="json-string">"email"</span>, <span class="json-string">"phone"</span>]
+      }
+    },
+    <span class="json-key">"contact_us_wealth_management"</span>: {
+      <span class="json-key">"submit_type"</span>: <span class="json-string">"contact_us"</span>,
+      <span class="json-key">"submit_subtype"</span>: <span class="json-string">"wealth_management"</span>,
+      <span class="json-key">"target_services"</span>: [
+        <span class="json-string">"ccm"</span>, <span class="json-string">"ses"</span>, <span class="json-string">"salesforce"</span>, <span class="json-string">"s3_storage"</span>
+      ],
+      <span class="json-key">"recaptcha"</span>: { <span class="json-key">"enabled"</span>: <span class="json-boolean">true</span>, <span class="json-key">"min_score"</span>: <span class="json-number">0.6</span> },
+      <span class="json-key">"validation"</span>: {
+        <span class="json-key">"required_fields"</span>: [
+          <span class="json-string">"user_email"</span>, <span class="json-string">"phone"</span>, <span class="json-string">"first_name"</span>
+        ]
+      }
+    }
+  }
+}</code></pre>
+        </div>
+
+        <!-- JSON 2 -->
+        <div class="code-box">
+          <div class="code-header">
+            <span>DynamoDB Record (submits)</span>
+            <span class="code-tag">UUIDv7 + Metadata</span>
+          </div>
+          <pre><code class="json-content">{
+  <span class="json-key">"submission_id"</span>: <span class="json-string">"nbc-0195f3a8-7c4b"</span>,
+  <span class="json-key">"form_id"</span>: <span class="json-string">"contact_us_retail_banking"</span>,
+  <span class="json-key">"status"</span>: <span class="json-string">"COMPLETED"</span>,
+  <span class="json-key">"origin_region"</span>: <span class="json-string">"ca-central-1"</span>,
+  <span class="json-key">"execution_region"</span>: <span class="json-string">"ca-central-1"</span>,
+  <span class="json-key">"ttl"</span>: <span class="json-number">1798469520</span>,
+  <span class="json-key">"metadata"</span>: {
+    <span class="json-key">"target_services"</span>: [<span class="json-string">"ses"</span>, <span class="json-string">"s3_storage"</span>],
+    <span class="json-key">"recaptcha"</span>: { <span class="json-key">"passed"</span>: <span class="json-boolean">true</span>, <span class="json-key">"score"</span>: <span class="json-number">0.91</span> },
+    <span class="json-key">"caller"</span>: {
+      <span class="json-key">"origin"</span>: <span class="json-string">"https://www.nbc.ca"</span>,
+      <span class="json-key">"referer"</span>: <span class="json-string">"https://nbc.ca/contact?demo=1"</span>
+    }
+  },
+  <span class="json-key">"payload"</span>: {
+    <span class="json-key">"client_email"</span>: <span class="json-string">"jean.dupont@nbc.ca"</span>,
+    <span class="json-key">"first_name"</span>: <span class="json-string">"Jean"</span>,
+    <span class="json-key">"last_name"</span>: <span class="json-string">"Dupont"</span>,
+    <span class="json-key">"message"</span>: <span class="json-string">"Bonjour, informations SVP."</span>
+  },
+  <span class="json-key">"services_status"</span>: {
+    <span class="json-key">"ses"</span>: { <span class="json-key">"status"</span>: <span class="json-string">"SENT"</span> },
+    <span class="json-key">"s3_storage"</span>: {
+      <span class="json-key">"status"</span>: <span class="json-string">"SENT"</span>,
+      <span class="json-key">"s3_key"</span>: <span class="json-string">"submissions/.../nbc-0195f3a8.json"</span>
+    }
+  }
+}</code></pre>
+        </div>
+
+        <!-- JSON 3 -->
+        <div class="code-box">
+          <div class="code-header">
+            <span>s3-storage-mappings.json</span>
+            <span class="code-tag">Adapter Mapping (Demo)</span>
+          </div>
+          <pre><code class="json-content">{
+  <span class="json-key">"service"</span>: <span class="json-string">"s3_storage"</span>,
+  <span class="json-key">"schema_version"</span>: <span class="json-string">"1.0"</span>,
+  <span class="json-key">"default_aliases"</span>: {
+    <span class="json-key">"email"</span>: [
+      <span class="json-string">"email"</span>, <span class="json-string">"client_email"</span>, <span class="json-string">"user_email"</span>
+    ]
+  },
+  <span class="json-key">"entities"</span>: {
+    <span class="json-key">"contact_us_retail_banking"</span>: {
+      <span class="json-key">"default_fields"</span>: {
+        <span class="json-key">"schema_name"</span>: <span class="json-string">"nbc_contact_us_retail_v1"</span>
+      },
+      <span class="json-key">"field_aliases"</span>: {
+        <span class="json-key">"email"</span>: [
+          <span class="json-string">"client_email"</span>, <span class="json-string">"email"</span>, <span class="json-string">"user_email"</span>
+        ]
+      },
+      <span class="json-key">"field_mappings"</span>: {
+        <span class="json-key">"first_name"</span>: <span class="json-string">"client_first_name"</span>,
+        <span class="json-key">"message"</span>: <span class="json-string">"inquiry_text"</span>
+      },
+      <span class="json-key">"validation_rules"</span>: {
+        <span class="json-key">"email"</span>: {
+          <span class="json-key">"regex"</span>: <span class="json-string">"^[a-zA-Z0-9._%+-]+@.+\\.[a-zA-Z]{2,}$"</span>,
+          <span class="json-key">"max_length"</span>: <span class="json-number">254</span>,
+          <span class="json-key">"error_code"</span>: <span class="json-string">"INVALID_EMAIL"</span>
+        }
+      }
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: SERVICE MAPPING & ESM VALUE ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Service Mapping &amp; ESM Value</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid two-cols">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Adapter-Owned Mappings (Option A)</div>
+            <ul class="bullet-list">
+              <li><strong>Payload Variance:</strong> Input forms may send <code>email</code>, <code>client_email</code>, or <code>user_email</code></li>
+              <li><strong>S3 Demo Normalization:</strong> <code>s3-storage-mappings.json</code> maps all aliases to canonical <code>email</code></li>
+              <li><strong>Service Ownership:</strong> Each adapter owns its <code>&lt;service&gt;-mappings.json</code> (S3 live for demo; SES, CCM &amp; Salesforce modular)</li>
+              <li><strong>S3 Storage Features:</strong> Conditional writes (<code>If-None-Match: *</code>) + S3 Metadata Iceberg journal</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot violet"></span>Thin Orchestrator &amp; ESM ($0)</div>
+            <ul class="bullet-list">
+              <li><strong>$0 Control Plane Filter:</strong> Discards update echoes &amp; TTL purges before invoking Lambda</li>
+              <li><strong>ConsistentRead Guard:</strong> Skips already <code>SENT</code> services on partial retry (zero duplicate sends)</li>
+              <li><strong>Batching, Age &amp; Bisect:</strong> <code>batch_size: 2</code>, <code>pf: 5</code>, <code>max_age: 1h</code>, <code>bisect_on_error: true</code></li>
+              <li><strong>stream-dlq (SQS):</strong> Captures <code>DDBStreamBatchInfo</code> after 3 retries (14d retention + P2 alert)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: SERVICE MAPPING & ESM DIAGRAM ==================== -->
+    <section class="slide">
+      <div class="slide-header-row">
+        <h1 class="slide-title">Service Mapping &amp; ESM Diagram</h1>
+        <button class="expand-btn" onclick="toggleActiveDiagramFullscreen()" title="Expand Diagram Fullscreen (F)">⛶ Expand Fullscreen</button>
+      </div>
+      <iframe class="diagram-frame" src="diagrams/03-service-mapping-and-validation-flow.html?theme=light&amp;preset=classic" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen="true"></iframe>
+    </section>
+
+    <!-- ==================== SLIDE 8: DISASTER RECOVERY ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Disaster Recovery Strategy</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-title"><span class="dot amber"></span>Active-Standby Preparation</div>
+            <ul class="bullet-list">
+              <li><strong>Pre-Warmed Ireland:</strong> <code>enable_api = true</code> deployed in standby</li>
+              <li><strong>Zero Terraform Deploy:</strong> Instant failover without CI/CD pipeline dependency</li>
+              <li><strong>Global Tables &amp; S3 CRR:</strong> Bidirectional DynamoDB + S3 CRR replication</li>
+              <li><strong>Regional ESM Filter:</strong> Prevents duplicate cross-region processing</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot rose"></span>Automated Failover</div>
+            <ul class="bullet-list">
+              <li><strong>Route 53 DNS Switch:</strong> Shifts traffic after 3 failed health checks</li>
+              <li><strong>Ireland Ingress:</strong> Marks <code>origin_region: eu-west-1</code> &amp; processes immediately</li>
+              <li><strong>DR Reconciler:</strong> Promotes stranded Canadian items to <code>DR_RETRY</code></li>
+              <li><strong>Idempotent Fan-Out:</strong> Dispatches only services where <code>status != SENT</code> (S3 <code>412</code>-safe)</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Controlled Step Function Failback</div>
+            <ul class="bullet-list">
+              <li><strong>Readiness Verification:</strong> Canada health <code>200 OK</code> &amp; zero DDB / S3 replication lag</li>
+              <li><strong>Manual Trigger:</strong> SRE executes Step Function failback workflow</li>
+              <li><strong>DNS Switchback:</strong> Reverts Route 53 primary route to Canada (<code>ca-central-1</code>)</li>
+              <li><strong>Standby Drain:</strong> Ireland drains residual stream items &amp; returns to passive standby</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: DISASTER RECOVERY DIAGRAM ==================== -->
+    <section class="slide">
+      <div class="slide-header-row">
+        <h1 class="slide-title">Disaster Recovery Diagram</h1>
+        <button class="expand-btn" onclick="toggleActiveDiagramFullscreen()" title="Expand Diagram Fullscreen (F)">⛶ Expand Fullscreen</button>
+      </div>
+      <iframe class="diagram-frame" src="diagrams/04-dr-failover-and-failback.html?theme=light&amp;preset=classic" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen="true"></iframe>
+    </section>
+
+  </main>
+
+  <!-- Discreet Floating Navigation Indicator -->
+  <footer class="floating-nav">
+    <button class="nav-btn" onclick="prevSlide()" title="Previous slide (Left Arrow)">←</button>
+    <span class="counter" id="slideCounter">1 / 9</span>
+    <button class="nav-btn" onclick="nextSlide()" title="Next slide (Right Arrow / Space)">→</button>
+    <button class="nav-btn" onclick="toggleDeckFullscreen()" title="Fullscreen (F)" style="margin-left: 6px; border-left: 1px solid var(--border); padding-left: 10px;">⛶ Fullscreen</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slideCounter');
+
+    function updateSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+    }
+
+    function goToSlide(index) {
+      currentSlide = (index + slides.length) % slides.length;
+      updateSlide();
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function toggleDeckFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleActiveDiagramFullscreen() {
+      const activeSlide = document.querySelector('.slide.active');
+      const iframe = activeSlide ? activeSlide.querySelector('iframe') : null;
+      if (iframe) {
+        if (!document.fullscreenElement) {
+          const req = iframe.requestFullscreen || iframe.webkitRequestFullscreen || iframe.mozRequestFullScreen || iframe.msRequestFullscreen;
+          if (req) {
+            req.call(iframe).catch(() => toggleDeckFullscreen());
+          } else {
+            toggleDeckFullscreen();
+          }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+          if (exit) exit.call(document).catch(() => {});
+        }
+      } else {
+        toggleDeckFullscreen();
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'toggleDiagramFullscreen') {
+        toggleActiveDiagramFullscreen();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        const activeSlide = document.querySelector('.slide.active');
+        if (activeSlide && activeSlide.querySelector('iframe')) {
+          toggleActiveDiagramFullscreen();
+        } else {
+          toggleDeckFullscreen();
+        }
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>

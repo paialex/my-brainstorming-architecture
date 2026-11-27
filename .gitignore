@@ -1,5 +1,6 @@
 # Local agent installations and machine-specific MCP settings
 .agents/
+.archify/
 
 # Local files and credentials
 .DS_Store
