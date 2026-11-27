@@ -11,6 +11,7 @@ Master architecture repository, executive presentation deck, interactive system 
 - 🖥️ **[Interactive Architecture Presentation Deck](presentation/nbc-architecture-slides.html)** — 12-slide executive HTML deck (Frontend AEM + Backend AWS + Live Demo + DR) with light theme, minimalist layout, embedded Archify diagrams, and fullscreen controls (`F` key).
 - 🎙️ **[Comprehensive Speaker Presentation Script](presentation/SPEAKER_SCRIPT.md)** — Detailed English spoken script matching every slide topic-by-topic.
 - 📐 **[Master Architecture Specification](ARCHITECTURE.md)** — Full technical blueprint: resource inventories, IAM roles, DynamoDB schemas, ESM filters, and FinOps scorecard.
+- 🗺️ **[End-to-End Delivery Roadmap](ROADMAP.md)** — Trackable 5-phase to-do list from immediate team demo prep through production DR, Law 25 sign-off, and remaining specs.
 - 🔐 **[Submits Handler Agent Spec](specs/submits-handler-spec.md)** — Detailed ingress specification (`forms_registry.json` `entities` lookup, mock Vault & reCAPTCHA demo mode, full caller metadata, UUIDv7, DynamoDB write).
 - 🗄️ **[DynamoDB Submits Table Spec](specs/dynamodb-submits-table-spec.md)** — `form-submits` Terraform blueprint (`02-storage/dynamodb_submits.tf`), Zero-GSI FinOps rationale (~100/day, ~1k–2k/mo), Global Table DR, and full item lifecycle.
 - ⚡ **[Stream Processor & ESM Spec](specs/stream-processor-and-esm-spec.md)** — `$0` DynamoDB Stream ESM filters (`batch_size=2`, `pf=5`, `max_age=1h`), `ConsistentRead` per-service idempotency, parallel fan-out, and consolidated `UpdateItem`.
@@ -37,6 +38,7 @@ Master architecture repository, executive presentation deck, interactive system 
 ├── AGENTS.md                         # Workspace Rules & Architectural Guardrails
 ├── ARCHITECTURE.md                   # Master Technical Architecture Blueprint (AppID 3032)
 ├── README.md                         # Project Overview & Entry Points
+├── ROADMAP.md                        # End-to-End 5-Phase To-Do List (Demo -> Prod)
 ├── specs/
 │   ├── submits-handler-spec.md          # Agent-Ready Spec for submits-handler & forms_registry.json
 │   ├── dynamodb-submits-table-spec.md   # Agent-Ready Spec for DynamoDB form-submits Table & Global Table
