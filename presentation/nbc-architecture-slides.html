@@ -347,9 +347,74 @@
 
   <main class="deck">
 
-    <!-- ==================== SLIDE 1: END-TO-END OVERVIEW ==================== -->
+    <!-- ==================== SLIDE 1: SOLUTION DESIGN & TERMINOLOGY ==================== -->
     <section class="slide active">
-      <h1 class="slide-title">End-to-End Form Submission</h1>
+      <h1 class="slide-title">Forms Solution Design &amp; Terminology</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid two-cols">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Frontend: AEM as a Cloud Service</div>
+            <ul class="bullet-list">
+              <li><strong>AEM Form Constructor:</strong> Authorable UI components inside Adobe Experience Manager</li>
+              <li><strong>NBC Brand Experience:</strong> Native look &amp; feel aligned with <code>nbc.ca</code> standards</li>
+              <li><strong>Fast Authoring:</strong> Simple forms published cleanly without cross-team delays</li>
+              <li><strong>Custom React Support:</strong> React micro-apps (e.g., product pickers) call the exact same API</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Backend: AWS Serverless Platform</div>
+            <ul class="bullet-list">
+              <li><strong>Decoupled Architecture:</strong> API Gateway v2 + Lambda + DynamoDB + SQS + S3</li>
+              <li><strong>Declarative Routing:</strong> Controlled via JSON configs (<code>forms_registry.json</code>)</li>
+              <li><strong>Modular Delivery:</strong> Parallel adapters for SES, CCM, Salesforce &amp; S3 Storage</li>
+              <li><strong>Resilient DR:</strong> Active-Standby across Canada (<code>ca-central-1</code>) &amp; Ireland (<code>eu-west-1</code>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: FRONTEND VISION (AEM CONSTRUCTOR) ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Frontend Vision: AEM Form Constructor</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Simple Form Builder</div>
+            <ul class="bullet-list">
+              <li><strong>Familiar Model:</strong> Similar to Microsoft Forms or Google Forms</li>
+              <li><strong>NBC Look &amp; Feel:</strong> Branded components built natively inside AEM</li>
+              <li><strong>Purpose-Built Scope:</strong> Fast data capture, not complex banking wizards</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Launch in Under 1 Hour</div>
+            <ul class="bullet-list">
+              <li><strong>No Multi-Week Wait:</strong> Avoids slow cross-team UI &amp; API coordination</li>
+              <li><strong>Urgent Promos:</strong> Ideal for sudden bank campaigns or offers</li>
+              <li><strong>Config-Only Release:</strong> Add form entity in JSON, deploy &amp; start collecting</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot violet"></span>Reusable for Custom React</div>
+            <ul class="bullet-list">
+              <li><strong>One Shared Backend:</strong> Complex React apps reuse the exact same API</li>
+              <li><strong>Rich Experiences:</strong> Supports calculators &amp; custom product pickers</li>
+              <li><strong>Uniform Payload:</strong> Every UI sends one standard <code>POST /submits</code> envelope</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: END-TO-END OVERVIEW ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">End-to-End Backend Overview</h1>
 
       <div class="cards-container">
         <div class="cards-grid">
@@ -590,7 +655,7 @@
       </div>
     </section>
 
-    <!-- ==================== SLIDE 7: SERVICE MAPPING & ESM DIAGRAM ==================== -->
+    <!-- ==================== SLIDE 9: SERVICE MAPPING & ESM DIAGRAM ==================== -->
     <section class="slide">
       <div class="slide-header-row">
         <h1 class="slide-title">Service Mapping &amp; ESM Diagram</h1>
@@ -599,19 +664,55 @@
       <iframe class="diagram-frame" src="diagrams/03-service-mapping-and-validation-flow.html?theme=light&amp;preset=classic" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen="true"></iframe>
     </section>
 
-    <!-- ==================== SLIDE 8: DISASTER RECOVERY ==================== -->
+    <!-- ==================== SLIDE 10: LIVE DEMO WALKTHROUGH ==================== -->
+    <section class="slide">
+      <h1 class="slide-title">Live Demo Walkthrough (3 Scenarios)</h1>
+
+      <div class="cards-container">
+        <div class="cards-grid">
+          <div class="card">
+            <div class="card-title"><span class="dot cyan"></span>Demo 1: Happy Path (SES)</div>
+            <ul class="bullet-list">
+              <li><strong>Direct API Call:</strong> HTML payload sent via <strong>Bruno</strong> to API Gateway</li>
+              <li><strong>Registry Match:</strong> Existing form routes to <code>ses</code> (reCAPTCHA off)</li>
+              <li><strong>Instant 202:</strong> Returns <code>nbc-&lt;uuidv7&gt;</code> &amp; commits <code>COMPLETED</code> in DDB</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot emerald"></span>Demo 2: Urgent Promo + S3</div>
+            <ul class="bullet-list">
+              <li><strong>Fail Fast:</strong> Unregistered promo form returns <code>400 UNKNOWN_FORM</code></li>
+              <li><strong>JSON + CI/CD:</strong> Add promo entity (<code>s3_storage</code>) &amp; deploy via GitHub Actions</li>
+              <li><strong>S3 Mapping:</strong> Resend with <code>client_email</code> &rarr; S3 saves normalized <code>email</code></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="dot violet"></span>Demo 3: React &amp; Isolation</div>
+            <ul class="bullet-list">
+              <li><strong>React Product Picker:</strong> Custom app submits to <code>["s3_storage", "ses"]</code></li>
+              <li><strong>Partial Failure:</strong> S3 saves cleanly (<code>SENT</code>) while SES fails safely</li>
+              <li><strong>Config Fix:</strong> Remove <code>ses</code> in JSON &rarr; React seeds 100% into S3</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: DISASTER RECOVERY ==================== -->
     <section class="slide">
       <h1 class="slide-title">Disaster Recovery Strategy</h1>
 
       <div class="cards-container">
         <div class="cards-grid">
           <div class="card">
-            <div class="card-title"><span class="dot amber"></span>Active-Standby Preparation</div>
+            <div class="card-title"><span class="dot amber"></span>Scope &amp; Active-Standby Prep</div>
             <ul class="bullet-list">
-              <li><strong>Pre-Warmed Ireland:</strong> <code>enable_api = true</code> deployed in standby</li>
-              <li><strong>Zero Terraform Deploy:</strong> Instant failover without CI/CD pipeline dependency</li>
-              <li><strong>Global Tables &amp; S3 CRR:</strong> Bidirectional DynamoDB + S3 CRR replication</li>
-              <li><strong>Regional ESM Filter:</strong> Prevents duplicate cross-region processing</li>
+              <li><strong>AWS Ownership Boundary:</strong> Our SLA covers AWS stack; external targets (CCM/SF) isolate cleanly</li>
+              <li><strong>Zero Terraform Deploy:</strong> Pre-warmed Ireland (<code>enable_api = true</code>) ready anytime</li>
+              <li><strong>Active-Active Global DB:</strong> Bidirectional DDB (<code>&lt; 1s</code>) + S3 CRR replication</li>
+              <li><strong>Regional ESM Filter:</strong> Discards CA records in EU (<code>$0</code>) to prevent double sends</li>
             </ul>
           </div>
 
@@ -628,8 +729,8 @@
           <div class="card">
             <div class="card-title"><span class="dot emerald"></span>Controlled Step Function Failback</div>
             <ul class="bullet-list">
-              <li><strong>Readiness Verification:</strong> Canada health <code>200 OK</code> &amp; zero DDB / S3 replication lag</li>
-              <li><strong>Manual Trigger:</strong> SRE executes Step Function failback workflow</li>
+              <li><strong>Readiness Verification:</strong> Confirms CA health &amp; zero DDB / S3 replication lag</li>
+              <li><strong>Manual Trigger:</strong> SRE runs Failback Step Function (avoids DNS flapping)</li>
               <li><strong>DNS Switchback:</strong> Reverts Route 53 primary route to Canada (<code>ca-central-1</code>)</li>
               <li><strong>Standby Drain:</strong> Ireland drains residual stream items &amp; returns to passive standby</li>
             </ul>
@@ -638,7 +739,7 @@
       </div>
     </section>
 
-    <!-- ==================== SLIDE 9: DISASTER RECOVERY DIAGRAM ==================== -->
+    <!-- ==================== SLIDE 12: DISASTER RECOVERY DIAGRAM ==================== -->
     <section class="slide">
       <div class="slide-header-row">
         <h1 class="slide-title">Disaster Recovery Diagram</h1>
@@ -652,7 +753,7 @@
   <!-- Discreet Floating Navigation Indicator -->
   <footer class="floating-nav">
     <button class="nav-btn" onclick="prevSlide()" title="Previous slide (Left Arrow)">←</button>
-    <span class="counter" id="slideCounter">1 / 9</span>
+    <span class="counter" id="slideCounter">1 / 12</span>
     <button class="nav-btn" onclick="nextSlide()" title="Next slide (Right Arrow / Space)">→</button>
     <button class="nav-btn" onclick="toggleDeckFullscreen()" title="Fullscreen (F)" style="margin-left: 6px; border-left: 1px solid var(--border); padding-left: 10px;">⛶ Fullscreen</button>
   </footer>

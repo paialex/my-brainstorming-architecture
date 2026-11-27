@@ -8,7 +8,7 @@ Master architecture repository, executive presentation deck, interactive system 
 
 ## 🚀 Quick Access
 
-- 🖥️ **[Interactive Architecture Presentation Deck](presentation/nbc-architecture-slides.html)** — 9-slide executive HTML deck with light theme, minimalist layout, embedded Archify diagrams, and fullscreen controls (`F` key).
+- 🖥️ **[Interactive Architecture Presentation Deck](presentation/nbc-architecture-slides.html)** — 12-slide executive HTML deck (Frontend AEM + Backend AWS + Live Demo + DR) with light theme, minimalist layout, embedded Archify diagrams, and fullscreen controls (`F` key).
 - 🎙️ **[Comprehensive Speaker Presentation Script](presentation/SPEAKER_SCRIPT.md)** — Detailed English spoken script matching every slide topic-by-topic.
 - 📐 **[Master Architecture Specification](ARCHITECTURE.md)** — Full technical blueprint: resource inventories, IAM roles, DynamoDB schemas, ESM filters, and FinOps scorecard.
 - 🔐 **[Submits Handler Agent Spec](specs/submits-handler-spec.md)** — Detailed ingress specification (`forms_registry.json` `entities` lookup, mock Vault & reCAPTCHA demo mode, full caller metadata, UUIDv7, DynamoDB write).
@@ -44,7 +44,7 @@ Master architecture repository, executive presentation deck, interactive system 
 │   ├── sqs-stream-dlq-spec.md           # Agent-Ready Spec for SQS stream-dlq (02-storage) & Replay
 │   └── s3-storage-service-spec.md       # Agent-Ready Implementation Spec for S3 Storage Service
 └── presentation/
-    ├── nbc-architecture-slides.html  # 9-Slide Presentation Deck
+    ├── nbc-architecture-slides.html  # 12-Slide Presentation Deck (Frontend, Backend, Live Demo, DR)
     ├── SPEAKER_SCRIPT.md              # Complete Presentation Script (Spoken Narrative)
     └── diagrams/                      # Standalone Interactive Archify HTML Diagrams
         ├── 01-high-level-architecture.html

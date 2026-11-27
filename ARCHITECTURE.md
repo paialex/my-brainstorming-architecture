@@ -4,7 +4,7 @@
 > **Application ID:** `3032` (`digitalcontent`)
 > **AWS Accounts:** Non-Prod `205785239932` (`dev`, `qa`, `stage` in `ca-central-1`) | Prod `624221753672` (`production` in `ca-central-1` Primary & `production-dr` in `eu-west-1` DR)
 > **Interactive Presentation & Visual Architecture Suite:**
-> - **Executive 9-Slide Presentation Deck:** [`presentation/nbc-architecture-slides.html`](./presentation/nbc-architecture-slides.html)
+> - **Executive 12-Slide Presentation Deck:** [`presentation/nbc-architecture-slides.html`](./presentation/nbc-architecture-slides.html)
 > - **Comprehensive Speaker Script:** [`presentation/SPEAKER_SCRIPT.md`](./presentation/SPEAKER_SCRIPT.md)
 > - **Diagram 1 — End-to-End Architecture:** [`presentation/diagrams/01-high-level-architecture.html`](./presentation/diagrams/01-high-level-architecture.html)
 > - **Diagram 2 — Submits Handler Validation Flow:** [`presentation/diagrams/02-submits-handler-validation-flow.html`](./presentation/diagrams/02-submits-handler-validation-flow.html)
@@ -32,7 +32,7 @@ OAuth-protected downstream services lease tokens through a centralized **Unified
 | **Stream Processor & ESM Spec** | DynamoDB Stream ESM (`$0` filters, `batch_size=2`, `pf=5`, `max_age=1h`, `ReportBatchItemFailures`), `ConsistentRead` guard, parallel fan-out, consolidated `UpdateItem` | [`specs/stream-processor-and-esm-spec.md`](./specs/stream-processor-and-esm-spec.md) |
 | **SQS Stream DLQ Spec** | `stream-dlq` Terraform blueprint in `02-storage`, `DDBStreamBatchInfo` failure payload vs 30-day table replayability, alarms & replay runbook | [`specs/sqs-stream-dlq-spec.md`](./specs/sqs-stream-dlq-spec.md) |
 | **S3 Storage Service Spec** | Agent-ready implementation specification (`s3-storage-adapter`, unified `s3-storage-mappings.json` email alias normalization, S3 Metadata Journal Table, Conditional Writes, Bidirectional CRR) | [`specs/s3-storage-service-spec.md`](./specs/s3-storage-service-spec.md) |
-| **Architecture Presentation** | Executive 9-slide deck with embedded interactive diagrams, light minimalist theme, full screen support | [`presentation/nbc-architecture-slides.html`](./presentation/nbc-architecture-slides.html) |
+| **Architecture Presentation** | Executive 12-slide deck (Frontend AEM, Backend AWS, 3-Scenario Live Demo, DR) with embedded interactive diagrams & fullscreen support | [`presentation/nbc-architecture-slides.html`](./presentation/nbc-architecture-slides.html) |
 | **Speaker Presentation Script** | Comprehensive topic-by-topic English spoken narrative matching every slide | [`presentation/SPEAKER_SCRIPT.md`](./presentation/SPEAKER_SCRIPT.md) |
 | **End-to-End Diagram** | Full system landscape: Edge, Ingress, DynamoDB, Streams, Unified Auth, Downstream Fan-out | [`presentation/diagrams/01-high-level-architecture.html`](./presentation/diagrams/01-high-level-architecture.html) |
 | **Submits Handler Flow** | Declarative validation: `forms_registry.json`, reCAPTCHA score check, UUIDv7 generation, metadata enrichment | [`presentation/diagrams/02-submits-handler-validation-flow.html`](./presentation/diagrams/02-submits-handler-validation-flow.html) |
